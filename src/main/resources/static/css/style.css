@@ -1,0 +1,30 @@
+#editor {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 1rem;
+    align-items: flex-start;
+}
+
+.canvas-wrap {
+    overflow: auto;
+    max-width: 100%;
+}
+
+#canvas {
+    border: 1px solid #000;
+    background: #fff;
+    cursor: crosshair;
+    display: block;
+}
+
+.panell {
+    flex: 1;
+    min-width: 260px;
+    max-width: 360px;
+}
+
+#llista li {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}

@@ -1,0 +1,11 @@
+/home/superior/Documents/projectes/practica-drawing/src/main/java/cat/esliceu/practica1/Controllers/DrawingController.java
+/home/superior/Documents/projectes/practica-drawing/src/main/java/cat/esliceu/practica1/Controllers/LoginController.java
+/home/superior/Documents/projectes/practica-drawing/src/main/java/cat/esliceu/practica1/Practica1Application.java
+/home/superior/Documents/projectes/practica-drawing/src/main/java/cat/esliceu/practica1/model/Draw.java
+/home/superior/Documents/projectes/practica-drawing/src/main/java/cat/esliceu/practica1/model/User.java
+/home/superior/Documents/projectes/practica-drawing/src/main/java/cat/esliceu/practica1/repo/DrawRepo.java
+/home/superior/Documents/projectes/practica-drawing/src/main/java/cat/esliceu/practica1/repo/DrawRepoImpl.java
+/home/superior/Documents/projectes/practica-drawing/src/main/java/cat/esliceu/practica1/repo/UserRepo.java
+/home/superior/Documents/projectes/practica-drawing/src/main/java/cat/esliceu/practica1/repo/UserRepoImpl.java
+/home/superior/Documents/projectes/practica-drawing/src/main/java/cat/esliceu/practica1/service/DrawingService.java
+/home/superior/Documents/projectes/practica-drawing/src/main/java/cat/esliceu/practica1/service/LoginService.java
