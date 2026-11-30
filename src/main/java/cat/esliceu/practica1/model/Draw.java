@@ -11,6 +11,9 @@ public class Draw {
     private int objectCount;
     private LocalDateTime createdAt;
     private LocalDateTime   updatedAt;
+    private boolean isPublic;
+    private boolean trashed;
+
 
     public Draw(String name, String owner, String objects, int objectCount){
         this.name = name;
@@ -21,6 +24,22 @@ public class Draw {
         this.updatedAt = LocalDateTime.now();
     }
 
+
+    public boolean isTrashed() {
+        return trashed;
+    }
+
+    public void setTrashed(boolean trashed) {
+        this.trashed = trashed;
+    }
+
+    public boolean isPublic() {
+        return isPublic;
+    }
+
+    public void setPublic(boolean aPublic) {
+        isPublic = aPublic;
+    }
     public int getId() {
         return id;
     }

@@ -1,8 +1,12 @@
 package cat.esliceu.practica1.repo;
 
 import cat.esliceu.practica1.model.Draw;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Repository;
 
+import java.sql.ResultSet;
+import java.sql.SQLException;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
@@ -10,9 +14,21 @@ import java.util.Map;
 
 @Repository
 public class DrawRepoImpl implements DrawRepo{
-    Map<Integer,Draw> draws  = new HashMap<>();
-    int contador = 0;
 
+    @Autowired
+    JdbcTemplate db;
+
+
+    private Draw mapDraw(ResultSet rs, int i) throws SQLException {
+        Draw draw = new Draw(rs.getString("name"),rs.getString("owner"), null,0);
+
+        draw.setId(rs.getInt("id"));
+        draw.setPublic(rs.getBoolean("is_public"));
+        draw.setTrashed(rs.getBoolean("trashed"));
+        draw.setCreatedAt(rs.getTimestamp("created_at").toLocalDateTime());
+        draw.setUpdatedAt(rs.getTimestamp("update_at").toLocalDateTime());
+        return draw;
+    }
 
     @Override
     public Draw findByDrawId(int id){
