@@ -8,7 +8,9 @@ public interface DrawRepo {
     Draw findByDrawId(int id);
     void addDraw(Draw draw);
     void deleteDraw(int id);
+    void updateDraw(Draw draw);
     List<Draw> findByUser(String user);
     List<Draw> findAll();
+
 
 }

@@ -20,30 +20,27 @@ public class DrawRepoImpl implements DrawRepo{
 
 
     private Draw mapDraw(ResultSet rs, int i) throws SQLException {
-        Draw draw = new Draw(rs.getString("name"),rs.getString("owner"), null,0);
+        Draw draw = new Draw(rs.getString("name"),rs.getString("owner"), rs.getString("objects"),rs.getInt("object_count"));
 
         draw.setId(rs.getInt("id"));
         draw.setPublic(rs.getBoolean("is_public"));
         draw.setTrashed(rs.getBoolean("trashed"));
         draw.setCreatedAt(rs.getTimestamp("created_at").toLocalDateTime());
-        draw.setUpdatedAt(rs.getTimestamp("update_at").toLocalDateTime());
+        draw.setUpdatedAt(rs.getTimestamp("updated_at").toLocalDateTime());
         return draw;
     }
 
     @Override
     public Draw findByDrawId(int id){
-        Draw draw = draws.get(id);
-        if (draw == null) return null;
-        return draw;
+        String sql = "SELECT d.*, v.objects, v.object_count FROM drawings d LEFT JOIN versions v ON v.id = (SELECT MAX(id) FROM  versions WHERE drawing_id = d.id) WHERE d.id = ?";
+        List<Draw> draws = db.query(sql, this::mapDraw, id);
+        if(draws.isEmpty()) return null;
+        return draws.get(0);
     }
 
     @Override
     public void addDraw(Draw draw){
-        if (draw.getId() == 0){
-            contador++;
-            draw.setId(contador);
-        }
-        draws.put(draw.getId(),draw);
+        String sql = "INSERT INTO drawings"
     }
     @Override
     public void deleteDraw(int id){
@@ -52,13 +49,8 @@ public class DrawRepoImpl implements DrawRepo{
 
     @Override
     public List<Draw> findByUser(String user) {
-      List<Draw> drawsByUser = new ArrayList<>();
-      for (Draw draw : draws.values()){
-          if (draw.getOwner().equals(user)){
-              drawsByUser.add(draw);
-          }
-      }
-      return drawsByUser;
+        String sql = "SELECT d.*, v.objects, v.object_count FROM drawings d LEFT JOIN versions v ON v.id = (SELECT MAX(id) FROM  versions WHERE drawing_id = d.id) WHERE d.owner = ? AND d.trashed = FALSE";
+        return db.query(sql, this::mapDraw, user);
     }
 
     @Override
