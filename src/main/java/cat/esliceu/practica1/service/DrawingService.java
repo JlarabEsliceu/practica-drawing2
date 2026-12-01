@@ -61,5 +61,6 @@ public class DrawingService {
         draw.setUpdatedAt(LocalDateTime.now());
         draw.setObjectCount(count);
         draw.setObjects(objects);
+        drawRepo.updateDraw(draw);
     }
 }

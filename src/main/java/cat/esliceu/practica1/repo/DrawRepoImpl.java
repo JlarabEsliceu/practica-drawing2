@@ -7,6 +7,7 @@ import org.springframework.stereotype.Repository;
 
 import java.sql.ResultSet;
 import java.sql.SQLException;
+import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
@@ -40,11 +41,20 @@ public class DrawRepoImpl implements DrawRepo{
 
     @Override
     public void addDraw(Draw draw){
-        String sql = "INSERT INTO drawings"
+        String sql = "INSERT INTO drawings (name, owner, is_public, trashed, created_at, updated_at) VALUES (?, ?, ?, ?, ?, ?)";
+        db.update(sql,draw.getName(),draw.getOwner(),draw.isPublic(),draw.isTrashed(),draw.getCreatedAt(),draw.getUpdatedAt());
+        int id = db.queryForObject("SELECT LAST_INSERT_ID()",Integer.class);
+        draw.setId(id);
     }
     @Override
     public void deleteDraw(int id){
-        draws.remove(id);
+        db.update("DELETE FROM drawings WHERE id = ?",id);
+    }
+
+    @Override
+    public void updateDraw(Draw draw){
+        String sql = "UPDATE drawings SET name = ?, is_public = ?, trashed = ?, updated_at = ? WHERE id = ?";
+        db.update(sql,draw.getName(),draw.isPublic(),draw.isTrashed(), draw.getUpdatedAt(),draw.getId());
     }
 
     @Override
@@ -55,9 +65,8 @@ public class DrawRepoImpl implements DrawRepo{
 
     @Override
     public List<Draw> findAll(){
-        List<Draw> allDraws = new ArrayList<>();
-        allDraws.addAll(draws.values());
-        return allDraws;
+        String sql = "SELECT d.*, v.objects, v.object_count FROM drawings d LEFT JOIN versions v ON v.id = (SELECT MAX(id) FROM versions WHERE drawing_id = d.id) WHERE d.trashed = FALSE";
+        return db.query(sql,this::mapDraw);
     }
 
 
