@@ -1,9 +1,12 @@
 package cat.esliceu.practica1.service;
 
 import cat.esliceu.practica1.model.Draw;
+import cat.esliceu.practica1.model.Version;
 import cat.esliceu.practica1.repo.DrawRepo;
+import cat.esliceu.practica1.repo.VersionRepo;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalDateTime;
 import java.util.List;
@@ -15,6 +18,9 @@ public class DrawingService {
 
     @Autowired
     DrawRepo drawRepo;
+
+    @Autowired
+    VersionRepo versionRepo;
 
     public Draw getDraw(int id){
         return drawRepo.findByDrawId(id);
@@ -28,7 +34,8 @@ public class DrawingService {
         return drawRepo.findAll();
     }
 
-    public boolean saveDraw(int id, String name, String objects, int count, String username){
+    @Transactional
+    public int saveDraw(int id, String name, String objects, int count, String username){
         Draw draw;
 
         if (name == null || name.isBlank()){
@@ -37,16 +44,16 @@ public class DrawingService {
         if(id == 0) {
             draw = new Draw(name, username, objects, count);
             drawRepo.addDraw(draw);
-            return true;
         }
         else{
             draw = drawRepo.findByDrawId(id);
-            if(draw != null && draw.getOwner().equals(username)) {
-                updateDraw(draw, name, objects, count);
-                return true;
+            if(draw == null || !draw.getOwner().equals(username)) {
+                return 0;
             }
+            updateDraw(draw, name, objects, count);
         }
-        return false;
+        versionRepo.addVersion(new Version(draw.getId(),objects,count));
+        return draw.getId();
     }
 
     public void deleteDraw(int id, String username){
