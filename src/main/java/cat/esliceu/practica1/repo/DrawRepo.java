@@ -10,7 +10,8 @@ public interface DrawRepo {
     void deleteDraw(int id);
     void updateDraw(Draw draw);
     List<Draw> findByUser(String user);
-    List<Draw> findAll();
+    List<Draw> findShared(String user);
+    List<Draw> findTrashed(String user);
 
 
 }

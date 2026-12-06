@@ -13,6 +13,7 @@ public class Draw {
     private LocalDateTime   updatedAt;
     private boolean isPublic;
     private boolean trashed;
+    private String permis; // permís de l'usuari actual quan el dibuix està compartit amb ell
 
 
     public Draw(String name, String owner, String objects, int objectCount){
@@ -24,6 +25,14 @@ public class Draw {
         this.updatedAt = LocalDateTime.now();
     }
 
+
+    public String getPermis() {
+        return permis;
+    }
+
+    public void setPermis(String permis) {
+        this.permis = permis;
+    }
 
     public boolean isTrashed() {
         return trashed;

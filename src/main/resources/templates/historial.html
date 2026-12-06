@@ -25,10 +25,16 @@
         <h1 class="h4 mb-0">Historial</h1>
         <div class="btn-group">
             <a class="btn btn-sm" th:href="@{/historial}"
-               th:classappend="${filtre == 'tots'} ? 'btn-outline-primary' : 'btn-primary'">Els meus</a>
-            <a class="btn btn-sm" th:href="@{/historial/tots}"
-               th:classappend="${filtre == 'tots'} ? 'btn-primary' : 'btn-outline-primary'">Tots</a>
+               th:classappend="${filtre == 'meus'} ? 'btn-primary' : 'btn-outline-primary'">Els meus</a>
+            <a class="btn btn-sm" th:href="@{/historial/compartits}"
+               th:classappend="${filtre == 'compartits'} ? 'btn-primary' : 'btn-outline-primary'">Compartits amb mi</a>
+            <a class="btn btn-sm" th:href="@{/paperera}"
+               th:classappend="${filtre == 'paperera'} ? 'btn-danger' : 'btn-outline-danger'">Paperera</a>
         </div>
+    </div>
+
+    <div class="alert alert-secondary" th:if="${filtre == 'paperera'}">
+        Els dibuixos de la paperera es poden restaurar. Si els elimines d'aquí, s'esborren definitivament amb totes les seves versions.
     </div>
 
     <div class="alert alert-info" th:if="${#lists.isEmpty(draws)}">No hi ha cap dibuix.</div>
@@ -47,16 +53,37 @@
             </thead>
             <tbody>
             <tr th:each="d : ${draws}">
-                <td th:text="${d.name}"></td>
+                <td>
+                    <span th:text="${d.name}"></span>
+                    <span class="badge bg-info text-dark" th:if="${d.public}">públic</span>
+                    <span class="badge bg-secondary" th:if="${d.permis == 'R'}">lectura</span>
+                    <span class="badge bg-warning text-dark" th:if="${d.permis == 'W'}">escriptura</span>
+                </td>
                 <td th:text="${d.owner}"></td>
                 <td th:text="${d.objectCount}"></td>
                 <td th:text="${#temporals.format(d.createdAt, 'dd/MM/yyyy HH:mm')}"></td>
                 <td th:text="${#temporals.format(d.updatedAt, 'dd/MM/yyyy HH:mm')}"></td>
-                <td class="text-end">
+                <!-- Paperera: restaurar o eliminar definitivament -->
+                <td class="text-end" th:if="${filtre == 'paperera'}">
+                    <form class="d-inline" method="post" th:action="@{/dibuix/{id}/restaurar(id=${d.id})}">
+                        <button class="btn btn-sm btn-outline-success" type="submit">Restaurar</button>
+                    </form>
+                    <form class="d-inline" method="post" th:action="@{/dibuix/{id}/eliminar(id=${d.id})}"
+                          onsubmit="return confirm('Segur que el vols eliminar definitivament?')">
+                        <button class="btn btn-sm btn-danger" type="submit">Eliminar definitivament</button>
+                    </form>
+                </td>
+
+                <!-- Els meus i compartits -->
+                <td class="text-end" th:unless="${filtre == 'paperera'}"
+                    th:with="potEscriure=${d.owner == session.username or d.permis == 'W'}">
                     <a class="btn btn-sm btn-outline-primary" th:href="@{/dibuix/{id}(id=${d.id})}"
-                       th:text="${d.owner == session.username} ? 'Editar' : 'Veure'"></a>
+                       th:text="${potEscriure} ? 'Editar' : 'Veure'"></a>
+                    <form class="d-inline" method="post" th:action="@{/dibuix/{id}/copiar(id=${d.id})}">
+                        <button class="btn btn-sm btn-outline-secondary" type="submit">Copiar</button>
+                    </form>
                     <form class="d-inline" method="post" th:action="@{/dibuix/{id}/delete(id=${d.id})}"
-                          th:if="${d.owner == session.username}">
+                          th:if="${potEscriure}">
                         <button class="btn btn-sm btn-outline-danger" type="submit">Esborrar</button>
                     </form>
                 </td>

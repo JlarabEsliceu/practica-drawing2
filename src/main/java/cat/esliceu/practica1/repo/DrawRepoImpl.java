@@ -63,10 +63,25 @@ public class DrawRepoImpl implements DrawRepo{
         return db.query(sql, this::mapDraw, user);
     }
 
+    // Dibuixos d'altres usuaris que són públics o que s'han compartit amb mi
     @Override
-    public List<Draw> findAll(){
-        String sql = "SELECT d.*, v.objects, v.object_count FROM drawings d LEFT JOIN versions v ON v.id = (SELECT MAX(id) FROM versions WHERE drawing_id = d.id) WHERE d.trashed = FALSE";
-        return db.query(sql,this::mapDraw);
+    public List<Draw> findShared(String user){
+        String sql = "SELECT d.*, v.objects, v.object_count, s.permission FROM drawings d " +
+                "LEFT JOIN versions v ON v.id = (SELECT MAX(id) FROM versions WHERE drawing_id = d.id) " +
+                "LEFT JOIN shares s ON s.drawing_id = d.id AND s.username = ? " +
+                "WHERE d.trashed = FALSE AND d.owner <> ? AND (d.is_public = TRUE OR s.username IS NOT NULL)";
+        return db.query(sql, (rs, i) -> {
+            Draw draw = mapDraw(rs, i);
+            draw.setPermis(rs.getString("permission"));
+            return draw;
+        }, user, user);
+    }
+
+    // Dibuixos de l'usuari que estan a la paperera
+    @Override
+    public List<Draw> findTrashed(String user){
+        String sql = "SELECT d.*, v.objects, v.object_count FROM drawings d LEFT JOIN versions v ON v.id = (SELECT MAX(id) FROM versions WHERE drawing_id = d.id) WHERE d.owner = ? AND d.trashed = TRUE";
+        return db.query(sql, this::mapDraw, user);
     }
 
 

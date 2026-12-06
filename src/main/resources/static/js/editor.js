@@ -11,7 +11,6 @@ const propY = document.getElementById('propY');
 const propMida = document.getElementById('propMida');
 const propColor = document.getElementById('propColor');
 const eines = ['select', 'circle', 'square', 'triangle', 'star', 'freehand', 'line'];
-const clau = 'dibuix_' + drawId;
 
 const estat = { width: 800, height: 600, objectes: [] };
 const historial = createHistory(estat);
@@ -25,6 +24,8 @@ let liniaActual = null;
 let arrossegant = false;
 let inici = null;
 let darrerPunt = null;
+let idActual = drawId;
+let objectesGuardats = 0;
 
 
 function pickTool(obj) {
@@ -168,8 +169,29 @@ function refer() {
 
 function apuntar(text) {
     registre.push(text);
-    guardarLocal();
     refrescar();
+    // Si s'ha afegit o eliminat algun objecte, es guarda automàticament al servidor
+    if (estat.objectes.length !== objectesGuardats) {
+        autoGuardar();
+    }
+}
+
+function autoGuardar() {
+    if (idActual === 0 && estat.objectes.length === 0) return;
+    objectesGuardats = estat.objectes.length;
+    const dades = new URLSearchParams();
+    dades.append('id', idActual);
+    dades.append('name', document.getElementById('drawName').value);
+    dades.append('objects', JSON.stringify(estat));
+    dades.append('objectCount', estat.objectes.length);
+
+    fetch('/dibuix/autosave', { method: 'POST', body: dades })
+        .then(resposta => resposta.text())
+        .then(id => {
+            idActual = Number(id);
+            document.getElementById('drawIdInput').value = idActual;
+            document.getElementById('estatGuardat').textContent = 'Guardat automàticament a les ' + new Date().toLocaleTimeString();
+        });
 }
 
 
@@ -248,18 +270,6 @@ function carregarDibuix(dibuix) {
     estat.height = dibuix.height;
     estat.objectes = dibuix.objectes;
     comptador = estat.objectes.length;
-}
-
-function guardarLocal() {
-    localStorage.setItem(clau, JSON.stringify({ dibuix: estat, registre: registre }));
-}
-
-function carregarLocal() {
-    const dades = JSON.parse(localStorage.getItem(clau));
-    if (dades === null) return false;
-    carregarDibuix(dades.dibuix);
-    registre = dades.registre;
-    return true;
 }
 
 function guardarConfig() {
@@ -358,10 +368,9 @@ function canviarMida() {
 }
 
 
-if (nomesLectura || !carregarLocal()) {
-    if (dibuixInicial !== null) {
-        carregarDibuix(JSON.parse(dibuixInicial));
-    }
+if (dibuixInicial !== null) {
+    carregarDibuix(JSON.parse(dibuixInicial));
+    objectesGuardats = estat.objectes.length;
 }
 
 if (!nomesLectura) {
@@ -399,7 +408,6 @@ if (!nomesLectura) {
         }
         document.getElementById('objects').value = JSON.stringify(estat);
         document.getElementById('objectCount').value = estat.objectes.length;
-        localStorage.removeItem(clau);
     });
 }
 
