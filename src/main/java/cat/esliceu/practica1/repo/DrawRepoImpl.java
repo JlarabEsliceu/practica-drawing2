@@ -70,11 +70,14 @@ public class DrawRepoImpl implements DrawRepo{
                 "LEFT JOIN versions v ON v.id = (SELECT MAX(id) FROM versions WHERE drawing_id = d.id) " +
                 "LEFT JOIN shares s ON s.drawing_id = d.id AND s.username = ? " +
                 "WHERE d.trashed = FALSE AND d.owner <> ? AND (d.is_public = TRUE OR s.username IS NOT NULL)";
-        return db.query(sql, (rs, i) -> {
-            Draw draw = mapDraw(rs, i);
-            draw.setPermis(rs.getString("permission"));
-            return draw;
-        }, user, user);
+        return db.query(sql, this::mapSharedDraw, user, user);
+    }
+
+    // Igual que mapDraw però guardant també el permís que tinc sobre el dibuix ('R', 'W' o null si és públic)
+    private Draw mapSharedDraw(ResultSet rs, int i) throws SQLException {
+        Draw draw = mapDraw(rs, i);
+        draw.setPermis(rs.getString("permission"));
+        return draw;
     }
 
     // Dibuixos de l'usuari que estan a la paperera
