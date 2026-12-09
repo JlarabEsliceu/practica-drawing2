@@ -3,15 +3,16 @@ package cat.esliceu.practica1.repo;
 import cat.esliceu.practica1.model.Draw;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.jdbc.core.JdbcTemplate;
+import org.springframework.jdbc.support.GeneratedKeyHolder;
+import org.springframework.jdbc.support.KeyHolder;
 import org.springframework.stereotype.Repository;
 
+import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
-import java.time.LocalDateTime;
-import java.util.ArrayList;
-import java.util.HashMap;
+import java.sql.Statement;
+import java.sql.Timestamp;
 import java.util.List;
-import java.util.Map;
 
 @Repository
 public class DrawRepoImpl implements DrawRepo{
@@ -42,9 +43,18 @@ public class DrawRepoImpl implements DrawRepo{
     @Override
     public void addDraw(Draw draw){
         String sql = "INSERT INTO drawings (name, owner, is_public, trashed, created_at, updated_at) VALUES (?, ?, ?, ?, ?, ?)";
-        db.update(sql,draw.getName(),draw.getOwner(),draw.isPublic(),draw.isTrashed(),draw.getCreatedAt(),draw.getUpdatedAt());
-        int id = db.queryForObject("SELECT LAST_INSERT_ID()",Integer.class);
-        draw.setId(id);
+        KeyHolder keyHolder = new GeneratedKeyHolder();
+        db.update(con -> {
+            PreparedStatement ps = con.prepareStatement(sql, Statement.RETURN_GENERATED_KEYS);
+            ps.setString(1, draw.getName());
+            ps.setString(2, draw.getOwner());
+            ps.setBoolean(3, draw.isPublic());
+            ps.setBoolean(4, draw.isTrashed());
+            ps.setTimestamp(5, Timestamp.valueOf(draw.getCreatedAt()));
+            ps.setTimestamp(6, Timestamp.valueOf(draw.getUpdatedAt()));
+            return ps;
+        }, keyHolder);
+        draw.setId(keyHolder.getKey().intValue());
     }
     @Override
     public void deleteDraw(int id){
